@@ -20,8 +20,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Apply to all routes
-        source: '/:path*',
+        // Only apply cross-origin isolation to the playground (needed for SharedArrayBuffer/WASM)
+        // Applying to all routes triggers an unwanted browser permission popup
+        source: '/playground/:path*',
         headers: [
           {
             key: 'Cross-Origin-Opener-Policy',

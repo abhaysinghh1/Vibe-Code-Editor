@@ -3,7 +3,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter"
 
 import authConfig from "./auth.config"
 import { db } from "./lib/db";
-import { getAccountByUserId, getUserById } from "./modules/auth/actions";
+import { getUserById } from "./modules/auth/actions";
 
 
  
@@ -88,26 +88,31 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
       if(!existingUser) return token;
 
-      const existingAccount = await getAccountByUserId(existingUser.id);
-
       token.name = existingUser.name;
       token.email = existingUser.email;
-      token.role = existingUser.role;
+      token.picture = existingUser.image;
+      token.provider = existingUser.accounts?.[0]?.provider;
+      token.createdAt =
+        existingUser.createdAt instanceof Date
+          ? existingUser.createdAt.toISOString()
+          : undefined;
 
       return token;
     },
 
     async session({ session, token }) {
-      // Attach the user ID from the token to the session
-    if(token.sub  && session.user){
-      session.user.id = token.sub
-    } 
+      // Attach the user ID and profile metadata from the token to the session
+      if (token.sub && session.user) {
+        session.user.id = token.sub;
+        if (typeof token.provider === "string") {
+          session.user.provider = token.provider;
+        }
+        if (typeof token.createdAt === "string") {
+          session.user.createdAt = token.createdAt;
+        }
+      }
 
-    if(token.sub && session.user){
-      session.user.role = token.role
-    }
-
-    return session;
+      return session;
     },
   },
   

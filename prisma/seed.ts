@@ -13,7 +13,6 @@ async function main() {
       email: "demo@vibecode.dev",
       name: "Demo User",
       image: null,
-      role: "USER",
     },
   });
 
