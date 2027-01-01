@@ -19,9 +19,9 @@ const nextConfig = {
   async headers() {
     return [
       {
-        // Only apply cross-origin isolation to the playground (needed for SharedArrayBuffer/WASM)
-        // Applying to all routes triggers an unwanted browser permission popup
-        source: '/playground/:path*',
+        // Apply cross-origin isolation to all routes so SPA navigations from /dashboard
+        // to /playground/[id] keep self.crossOriginIsolated === true for SharedArrayBuffer/WebContainers
+        source: '/:path*',
         headers: [
           {
             key: 'Cross-Origin-Opener-Policy',
